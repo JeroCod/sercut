@@ -1,0 +1,60 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# asdf version management
+.tool-versions
+
+node_modules
+.cursorignore
+.turbo
+
+# Variables d'environnement (sauf l'exemple distribue)
+.env*
+!*.env.example
+
+# Cles et secrets
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+*.secret
+secrets/
+
+# cursor
+bun.lockb
+
+# content-collections
+.content-collections
+
+# Twiggy
+.cursor/
+
+.open-next
+
+target/
+
+.cargo-tools/
+
+rust-migration-notes.md
+
+# Build Next.js
+.next/
+out/
+apps/web/.next/
+apps/web/out/
+
+# Exports video (fichiers generes par l'utilisateur)
+# Ne pas ignorer *.wasm ni les videos de test/build
+exports/
+apps/web/exports/
+*.export.mp4
+*.export.webm
+
+# Profils utilisateur et donnees locales
+profiles/
+user-data/
+.user-prefs
+
+# Registre interne SDD (ne pas publier)
+.superpowers/

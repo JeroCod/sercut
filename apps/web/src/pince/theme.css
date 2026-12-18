@@ -1,0 +1,142 @@
+/* pince : couleurs de la page Générer du studio (pince/studio/page/generer.css), appliquées aux
+   variables d'OpenCut. Thème sombre seul (forcé dans app/layout.tsx). Chargé après globals.css. */
+html.dark,
+html.dark .panel {
+  --background: #0e0f11;
+  --foreground: #eceae4;
+  --card: #17191c;
+  --card-foreground: #eceae4;
+  --popover: #17191c;
+  --popover-hover: #1f2226;
+  --popover-foreground: #eceae4;
+  --primary: #d7ff3a;
+  --primary-foreground: #141605;
+  --secondary: rgba(215, 255, 58, 0.12);
+  --secondary-border: rgba(215, 255, 58, 0.28);
+  --secondary-foreground: #d7ff3a;
+  --muted: #2b2f35;
+  --muted-foreground: #8d9199;
+  --accent: #1f2226;
+  --accent-foreground: #eceae4;
+  --destructive: #ff6b4a;
+  --destructive-foreground: #141605;
+  --caution: #f3b54a;
+  --caution-foreground: #141605;
+  --border: #2b2f35;
+  --input: #1f2226;
+  --ring: #d7ff3a;
+  --sidebar: #0e0f11;
+  --sidebar-background: #17191c;
+  --sidebar-foreground: #eceae4;
+  --sidebar-border: #2b2f35;
+  --sidebar-accent: #1f2226;
+  --sidebar-accent-foreground: #eceae4;
+}
+
+html.dark .panel {
+  --background: #17191c;
+  --card: #17191c;
+}
+
+html.dark ::selection {
+  background: rgba(215, 255, 58, 0.3);
+}
+
+/* Onglets Générer / Montage, identiques à ceux de la page Générer. */
+.pince-marque {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  font-size: 17px;
+  color: var(--foreground);
+}
+.pince-marque i {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: #d7ff3a;
+  display: block;
+}
+.pince-onglets {
+  display: flex;
+  gap: 4px;
+}
+.pince-onglets a {
+  color: #8d9199;
+  text-decoration: none;
+  padding: 5px 11px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.pince-onglets a:hover {
+  color: #eceae4;
+}
+.pince-onglets a.on {
+  color: #eceae4;
+  background: #1f2226;
+}
+
+/* Barre rapide (pince/barre) : curseur unique. Le rail et le remplissage sont dessinés derrière ;
+   le <input type="range"> ne montre que sa poignée (18 px, d'où le retrait de 9 px du rail). */
+.pince-curseur {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  margin: 0;
+  outline: none;
+}
+.pince-curseur::-webkit-slider-runnable-track {
+  background: transparent;
+  height: 100%;
+}
+.pince-curseur::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  margin-top: 11px;
+  border-radius: 50%;
+  background: #eceae4;
+  border: 3px solid #d7ff3a;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+.pince-curseur:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px rgba(215, 255, 58, 0.35);
+}
+.pince-curseur::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #eceae4;
+  border: 3px solid #d7ff3a;
+}
+.pince-curseur::-moz-range-track {
+  background: transparent;
+}
+
+/* Onglet Audio (pince/son/panneau-audio.tsx) : barre de progression d'une création en cours.
+   Durée inconnue d'avance : un segment qui défile, pas un pourcentage inventé. */
+.pince-progression {
+  position: relative;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--muted);
+}
+.pince-progression > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 35%;
+  border-radius: 9999px;
+  background: var(--primary);
+  animation: pince-progression 1.4s ease-in-out infinite;
+}
+@keyframes pince-progression {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(290%); }
+}

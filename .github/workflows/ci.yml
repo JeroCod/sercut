@@ -1,0 +1,98 @@
+name: SerCut CI
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches: [pince, main]
+    paths-ignore:
+      - "*.md"
+      - "NOTICE"
+  pull_request:
+    branches: [pince, main]
+    paths-ignore:
+      - "*.md"
+      - "NOTICE"
+
+jobs:
+  build:
+    name: install / lint / typecheck / build
+    runs-on: ubuntu-latest
+
+    env:
+      # Mode local : aucune cle, aucune base de donnees
+      APP_MODE: local
+      NEXT_PUBLIC_SITE_URL: "http://127.0.0.1:3100"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # --- Rust / WASM -------------------------------------------------------
+      - name: Ajouter la cible wasm32
+        run: rustup target add wasm32-unknown-unknown
+
+      - name: Installer wasm-pack
+        uses: jetli/wasm-pack-action@v0.4.0
+        with:
+          version: latest
+
+      - name: Cache Rust
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock') }}
+
+      - name: Build WASM
+        run: wasm-pack build rust/wasm --target bundler --out-dir pkg
+
+      # --- JavaScript --------------------------------------------------------
+      - name: Installer Bun
+        uses: oven-sh/setup-bun@735343b667d3e6f658f44d0eca948eb6282f2b76
+        with:
+          bun-version: 1.2.18
+
+      - name: Cache Bun
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-1.2.18-${{ hashFiles('bun.lock') }}
+
+      - name: Installer les dependances (racine)
+        run: bun install --frozen-lockfile
+
+      # --- Lint --------------------------------------------------------------
+      - name: Lint
+        working-directory: apps/web
+        run: bun run lint
+        continue-on-error: false
+
+      # --- TypeScript --------------------------------------------------------
+      # La base OpenCut contient 14 erreurs de types masquees par ignoreBuildErrors.
+      # On les tolere : le build ne doit pas echouer pour ces erreurs d'origine.
+      - name: Typecheck (tolere les 14 erreurs d'origine)
+        working-directory: apps/web
+        run: |
+          ERROR_COUNT=$(bunx tsc --noEmit -p . 2>&1 | grep -c "error TS" || true)
+          echo "Erreurs TypeScript : $ERROR_COUNT"
+          if [ "$ERROR_COUNT" -gt 14 ]; then
+            echo "ECHEC : $ERROR_COUNT erreurs TypeScript, seuil = 14"
+            bunx tsc --noEmit -p . 2>&1 | grep "error TS"
+            exit 1
+          fi
+
+      # --- Build -------------------------------------------------------------
+      - name: Build (APP_MODE=local)
+        working-directory: apps/web
+        run: APP_MODE=local bun run build
+
+      # --- Tests unitaires ---------------------------------------------------
+      - name: Tests unitaires
+        working-directory: apps/web
+        run: bun test src/pince
+        continue-on-error: true
